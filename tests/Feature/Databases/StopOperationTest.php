@@ -28,7 +28,7 @@ test('a cancelled engine task fails the operation as stopped by you', function (
     $node = DatabaseNode::factory()->for($database)->create();
     $this->ssh()->replyTo('databasify task status', '{"key":"copy","kind":"copy","state":"cancelled","phase":"stopped"}');
 
-    expect(fn () => app(EngineTasks::class)->await($node, 'run', 'copy', 'copying the data', fn (string $key): Operation => new Operation($key, 'copy', OperationState::Running, 'starting', null, null)))
+    expect(fn () => resolve(EngineTasks::class)->await($node, 'run', 'copy', 'copying the data', fn (string $key): Operation => new Operation($key, 'copy', OperationState::Running, 'starting', null, null)))
         ->toThrow(EngineError::class, 'Stopped by you.');
 });
 

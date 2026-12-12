@@ -117,9 +117,7 @@ final readonly class PostgresFiles
     {
         $view = 'engines.postgres.files.'.str_replace('.', '-', $name);
 
-        if (! $this->views->exists($view)) {
-            throw new LogicException("PostgreSQL has no {$name} template.");
-        }
+        throw_unless($this->views->exists($view), LogicException::class, "PostgreSQL has no {$name} template.");
 
         return $this->views->make($view, $data)->render();
     }
@@ -151,9 +149,7 @@ final readonly class PostgresFiles
      */
     public static function passwordsOf(Secrets $secrets): array
     {
-        if ($secrets->admin === null || $secrets->replication === null || $secrets->agent === null) {
-            throw new InvalidEngineRequest('PostgreSQL needs the admin, replication and agent secrets');
-        }
+        throw_if($secrets->admin === null || $secrets->replication === null || $secrets->agent === null, InvalidEngineRequest::class, 'PostgreSQL needs the admin, replication and agent secrets');
 
         return ['admin' => $secrets->admin, 'replication' => $secrets->replication, 'agent' => $secrets->agent, 'pooler' => hash_hmac('sha256', 'pgbouncer', $secrets->agent)];
     }

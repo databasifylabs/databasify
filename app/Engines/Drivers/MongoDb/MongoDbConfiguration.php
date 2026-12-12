@@ -27,9 +27,7 @@ final readonly class MongoDbConfiguration
 
     public function configure(NodeConfig $request): void
     {
-        if ($request->secrets->admin === null || $request->secrets->replication === null) {
-            throw new InvalidEngineRequest('MongoDB needs the admin and replication secrets');
-        }
+        throw_if($request->secrets->admin === null || $request->secrets->replication === null, InvalidEngineRequest::class, 'MongoDB needs the admin and replication secrets');
 
         if (count($request->members) > self::MAX_REPLICA_SET) {
             throw new InvalidEngineRequest(sprintf('a MongoDB replica set has at most %d members; got %d', self::MAX_REPLICA_SET, count($request->members)));

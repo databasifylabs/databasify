@@ -40,7 +40,7 @@ abstract class McpTool extends Tool
     public function shouldRegister(Request $request): bool
     {
         $user = $request->user();
-        $attribute = (new ReflectionClass(static::class))->getAttributes(RequiresAccess::class)[0] ?? throw new LogicException(static::class.' has no #[RequiresAccess].');
+        $attribute = new ReflectionClass(static::class)->getAttributes(RequiresAccess::class)[0] ?? throw new LogicException(static::class.' has no #[RequiresAccess].');
         $access = $attribute->newInstance();
 
         if (! $user instanceof User) {
@@ -55,9 +55,7 @@ abstract class McpTool extends Tool
     {
         $respond = [$this, 'respond'];
 
-        if (! is_callable($respond)) {
-            throw new LogicException(static::class.' has no respond() method.');
-        }
+        throw_unless(is_callable($respond), LogicException::class, static::class.' has no respond() method.');
 
         $httpRequest = HttpRequest::create('/mcp', 'POST', $request->all())->setUserResolver(fn (): mixed => $request->user());
         $this->context->terminate(keepAllowedProjects: true);
@@ -118,7 +116,7 @@ abstract class McpTool extends Tool
      */
     private function bindModels(HttpRequest $request): array
     {
-        $route = (new Route(['POST'], 'mcp', ['uses' => static::class.'@respond']))->bind($request)->scopeBindings();
+        $route = new Route(['POST'], 'mcp', ['uses' => static::class.'@respond'])->bind($request)->scopeBindings();
         $request->setRouteResolver(fn (): Route => $route);
         $models = collect($route->signatureParameters(['subClass' => UrlRoutable::class]))->whereInstanceOf(ReflectionParameter::class);
 

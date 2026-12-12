@@ -65,7 +65,7 @@ final readonly class OrderProviderServer
             $network = Network::recordFromProvider($provider, $chosen);
         }
 
-        $server->fill((new NetworkAssignment($network))->toRow())->save();
+        $server->fill(new NetworkAssignment($network)->toRow())->save();
         dispatch(new LaunchProviderServerJob($server));
 
         return $server;

@@ -25,9 +25,7 @@ final readonly class ScriptView
      */
     private function viewOf(string $script): string
     {
-        if (! $this->views->exists($script)) {
-            throw new InvalidArgumentException("There is no engine script {$script}.");
-        }
+        throw_unless($this->views->exists($script), InvalidArgumentException::class, "There is no engine script {$script}.");
 
         return $script;
     }

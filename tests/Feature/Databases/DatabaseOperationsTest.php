@@ -183,7 +183,7 @@ test('a cluster without quorum is recovered from the members that answer', funct
     Queue::fake([RecoverClusterJob::class, RejoinMembersJob::class]);
     $database = Database::factory()->highlyAvailable()->create();
     [, $survivor] = clusterAnswering($database, [NodeRole::Unknown, NodeRole::Replica, NodeRole::Unknown]);
-    app(EngineRecording::class)->on('cluster.quorum', new QuorumCount(3, 1));
+    resolve(EngineRecording::class)->on('cluster.quorum', new QuorumCount(3, 1));
 
     postOperation($database, 'databases.recover', ['others_down' => true])->assertSessionHasNoErrors();
 
@@ -195,7 +195,7 @@ test('members that dropped out of a healthy cluster are rejoined', function () {
     Queue::fake([RecoverClusterJob::class, RejoinMembersJob::class]);
     $database = Database::factory()->highlyAvailable()->create();
     [, , $outsider] = clusterAnswering($database, [NodeRole::Primary, NodeRole::Replica, NodeRole::Offline]);
-    app(EngineRecording::class)->on('cluster.quorum', new QuorumCount(3, 2));
+    resolve(EngineRecording::class)->on('cluster.quorum', new QuorumCount(3, 2));
 
     postOperation($database, 'databases.recover')->assertSessionHasNoErrors();
 
@@ -207,7 +207,7 @@ test('a cluster that still has a majority is pointed to failover', function () {
     Queue::fake([RecoverClusterJob::class, RejoinMembersJob::class]);
     $database = Database::factory()->highlyAvailable()->create(['name' => 'orders']);
     clusterAnswering($database, [NodeRole::Primary, NodeRole::Replica, NodeRole::Replica]);
-    app(EngineRecording::class)->on('cluster.quorum', new QuorumCount(3, 3));
+    resolve(EngineRecording::class)->on('cluster.quorum', new QuorumCount(3, 3));
 
     postOperation($database, 'databases.recover')->assertSessionHasErrors(['database' => 'orders still has a majority, use failover instead.']);
 

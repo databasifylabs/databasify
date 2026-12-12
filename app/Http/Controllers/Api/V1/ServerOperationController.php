@@ -19,14 +19,14 @@ class ServerOperationController extends Controller
     {
         $run->handle($server, $operation);
 
-        return (new ServerResource($server->refresh()))->response()->setStatusCode(202);
+        return new ServerResource($server->refresh())->response()->setStatusCode(202);
     }
 
     public function provision(Server $server, QueueProvisioning $provisioning): JsonResponse
     {
         $provisioning->handle($server);
 
-        return (new ServerResource($server->refresh()))->response()->setStatusCode(202);
+        return new ServerResource($server->refresh())->response()->setStatusCode(202);
     }
 
     public function refresh(Server $server, ReadServerFacts $refresh): ServerResource

@@ -29,7 +29,7 @@ test('a standby leaves and the primary carries on alone', function () {
     $engine = RecordingDriver::fake()->on('nodes.status', fn (DatabaseNode $node) => new NodeStatus($node->is($primary) ? NodeRole::Primary : NodeRole::Replica, '18.1'));
     $this->ssh()->replyTo('databasify host remove', '{}');
 
-    app(TakeNodeOut::class)->handle($database, $standby, standby: null, force: false);
+    resolve(TakeNodeOut::class)->handle($database, $standby, standby: null, force: false);
 
     $this->assertModelMissing($standby);
     expect($database->refresh())
@@ -43,7 +43,7 @@ test('the last standby is not left alone when it is not the primary', function (
     [$database, $primary, $standby] = scalingCluster(2);
     $engine = RecordingDriver::fake()->on('nodes.status', new NodeStatus(NodeRole::Replica, '18.1'));
 
-    expect(fn () => app(TakeNodeOut::class)->handle($database, $primary, standby: null, force: false))
+    expect(fn () => resolve(TakeNodeOut::class)->handle($database, $primary, standby: null, force: false))
         ->toThrow(NotPrimary::class, "{$standby->server->name} is not the primary, so running it on its own could serve stale data.");
 
     $this->assertModelExists($primary);
@@ -57,7 +57,7 @@ test('a member that cannot leave the cluster stops the removal', function () {
         ->on('nodes.status', new NodeStatus(NodeRole::Replica, '18.1'))
         ->on('cluster.disable', fn (DatabaseNode $node) => $node->is($leaving) ? new EngineError('patroni did not stop') : null);
 
-    expect(fn () => app(TakeNodeOut::class)->handle($database, $leaving, standby: null, force: false))
+    expect(fn () => resolve(TakeNodeOut::class)->handle($database, $leaving, standby: null, force: false))
         ->toThrow(EngineError::class, 'patroni did not stop');
 
     $this->assertModelExists($leaving);
@@ -71,7 +71,7 @@ test('a forced removal goes on past a member that cannot leave the cluster', fun
         ->on('cluster.disable', fn (DatabaseNode $node) => $node->is($leaving) ? new EngineError('patroni did not stop') : null);
     $this->ssh()->replyTo('databasify host remove', '{}');
 
-    app(TakeNodeOut::class)->handle($database, $leaving, standby: null, force: true);
+    resolve(TakeNodeOut::class)->handle($database, $leaving, standby: null, force: true);
 
     $this->assertModelMissing($leaving);
     expect($database->refresh()->nodes()->count())->toBe(2);

@@ -62,11 +62,9 @@ final readonly class MySqlFamilyCluster implements Cluster
     {
         $mysql = $this->driver->engine()->id === 'mysql';
 
-        if (! $othersDown) {
-            throw new EngineBusy($mysql
-                ? 'forcing the group while other members may be alive would split it; confirm the others are down'
-                : 'forcing the cluster while other nodes may be alive would split it; confirm the others are down');
-        }
+        throw_unless($othersDown, EngineBusy::class, $mysql
+            ? 'forcing the group while other members may be alive would split it; confirm the others are down'
+            : 'forcing the cluster while other nodes may be alive would split it; confirm the others are down');
 
         $saved = $this->configuration->savedRequestOf();
         $this->scripts->run($this->driver, 'engines.{engine}.cluster.force-quorum', ['saved' => $saved, ...($mysql ? [] : $this->filesDataOf($saved))], timeout: self::WAITING_TIMEOUT);

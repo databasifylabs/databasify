@@ -10,4 +10,4 @@ Broadcast::channel('App.Models.User.{id}', fn (User $user, string $id): bool => 
 
 Broadcast::channel('server-logs.{log}', fn (User $user): bool => true);
 
-Broadcast::channel('terminals.{terminal}', fn (User $user, string $terminal): bool => (new TerminalSession($terminal))->attach($user));
+Broadcast::channel('terminals.{terminal}', fn (User $user, string $terminal): bool => new TerminalSession($terminal)->attach($user));

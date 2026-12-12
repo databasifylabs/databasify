@@ -94,9 +94,7 @@ final readonly class MySqlFamilyAccounts implements Accounts
     private function refuseReserved(array $reserved, string ...$names): void
     {
         foreach ($names as $name) {
-            if (in_array($name, $reserved, true)) {
-                throw new InvalidEngineRequest("{$name} is reserved");
-            }
+            throw_if(in_array($name, $reserved, true), InvalidEngineRequest::class, "{$name} is reserved");
         }
     }
 

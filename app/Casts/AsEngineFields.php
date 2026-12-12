@@ -27,7 +27,7 @@ final class AsEngineFields implements CastsAttributes
             return [];
         }
 
-        return array_map(EngineField::fromPayload(...), (new Payload(['fields' => $decoded]))->objects('fields'));
+        return array_map(EngineField::fromPayload(...), new Payload(['fields' => $decoded])->objects('fields'));
     }
 
     /**

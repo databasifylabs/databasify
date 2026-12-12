@@ -389,7 +389,7 @@ class Server extends Model implements Movable
 
     public function ssh(?Database $database = null): Ssh
     {
-        return app(Ssh::class, ['server' => $this, 'database' => $database]);
+        return resolve(Ssh::class, ['server' => $this, 'database' => $database]);
     }
 
     protected function casts(): array

@@ -119,9 +119,7 @@ final readonly class PluginLoader
         $this->autoload($plugin);
         $class = $plugin->class;
 
-        if (! is_subclass_of($class, AbstractPlugin::class)) {
-            throw new RuntimeException("{$class} is not a Databasify plugin class.");
-        }
+        throw_unless(is_subclass_of($class, AbstractPlugin::class), RuntimeException::class, "{$class} is not a Databasify plugin class.");
 
         return new $class($this->app);
     }

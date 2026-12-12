@@ -6,7 +6,7 @@ use App\Services\Ssh\AppSshKey;
 use phpseclib4\Crypt\PublicKeyLoader;
 
 test('the app ssh key is an ed25519 pair in openssh format', function () {
-    $key = app(AppSshKey::class)->get();
+    $key = resolve(AppSshKey::class)->get();
 
     $derived = PublicKeyLoader::loadPrivateKey($key->private_key)->getPublicKey()->toString('OpenSSH', ['comment' => 'databasify']);
 
@@ -15,5 +15,5 @@ test('the app ssh key is an ed25519 pair in openssh format', function () {
 });
 
 test('the app ssh key is generated once', function () {
-    expect(app(AppSshKey::class)->get()->id)->toBe(app(AppSshKey::class)->get()->id);
+    expect(resolve(AppSshKey::class)->get()->id)->toBe(resolve(AppSshKey::class)->get()->id);
 });

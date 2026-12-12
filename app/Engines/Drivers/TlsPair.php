@@ -16,8 +16,6 @@ final readonly class TlsPair
             throw new InvalidEngineRequest('the certificate and key are not a matching PEM pair: '.(openssl_error_string() ?: 'tls: private key does not match public key'));
         }
 
-        if (preg_match('/-----BEGIN [A-Z ]+-----/', $ca) !== 1) {
-            throw new InvalidEngineRequest('the CA is not PEM');
-        }
+        throw_if(preg_match('/-----BEGIN [A-Z ]+-----/', $ca) !== 1, InvalidEngineRequest::class, 'the CA is not PEM');
     }
 }

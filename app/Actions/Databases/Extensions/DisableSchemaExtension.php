@@ -24,7 +24,7 @@ final readonly class DisableSchemaExtension
     {
         $schema->database->ensureIdle();
 
-        if (! collect($this->installed->handle($schema))->contains(fn (InstalledExtension $installed): bool => $installed->name === $name)) {
+        if (collect($this->installed->handle($schema))->doesntContain(fn (InstalledExtension $installed): bool => $installed->name === $name)) {
             throw ValidationException::withMessages(['name' => "{$name} isn't enabled in {$schema->name}."]);
         }
 

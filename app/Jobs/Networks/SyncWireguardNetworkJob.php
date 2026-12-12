@@ -45,7 +45,7 @@ final class SyncWireguardNetworkJob implements ShouldBeUniqueUntilProcessing, Sh
      */
     public function middleware(): array
     {
-        return [(new WithoutOverlapping((string) $this->network->id))->releaseAfter(self::WAIT_SECONDS)->expireAfter(self::LOCK_EXPIRY_SECONDS)];
+        return [new WithoutOverlapping((string) $this->network->id)->releaseAfter(self::WAIT_SECONDS)->expireAfter(self::LOCK_EXPIRY_SECONDS)];
     }
 
     public function handle(SyncWireguardNetwork $sync): void

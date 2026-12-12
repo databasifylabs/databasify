@@ -27,7 +27,7 @@ class ProjectController extends Controller
 
     public function store(StoreProjectRequest $request, CreateProject $create): JsonResponse
     {
-        return (new ProjectResource($create->handle($request->toProject())))->response()->setStatusCode(201);
+        return new ProjectResource($create->handle($request->toProject()))->response()->setStatusCode(201);
     }
 
     public function update(UpdateProjectRequest $request, Project $project, RenameProject $rename): ProjectResource

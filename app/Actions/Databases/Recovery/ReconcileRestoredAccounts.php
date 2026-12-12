@@ -23,9 +23,7 @@ final readonly class ReconcileRestoredAccounts
             $listed = $database->driver()->accounts()->list();
             $default = $database->settings->defaultUsername();
 
-            if (! $listed->hasUser($default)) {
-                throw new RuntimeException("The list did not include the default user {$default}.");
-            }
+            throw_unless($listed->hasUser($default), RuntimeException::class, "The list did not include the default user {$default}.");
 
             $database->users()->whereIn('name', $listed->users)->get()
                 ->each(fn (DatabaseUser $user) => $database->driver()->accounts()->setPassword($user->name, $user->password, $user->password_encryption));

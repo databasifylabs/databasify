@@ -567,11 +567,11 @@ class Database extends Model implements Movable
         return $this->name;
     }
 
-    protected function refusalFor(DatabaseStatus $status): ?ValidationException
+    protected function ensureStartable(DatabaseStatus $status): void
     {
-        return $this->status === DatabaseStatus::Failed && $status !== DatabaseStatus::Deleting
-            ? ValidationException::withMessages(['database' => "{$this->name} failed to set up, retry the setup or delete it."])
-            : null;
+        if ($this->status === DatabaseStatus::Failed && $status !== DatabaseStatus::Deleting) {
+            throw ValidationException::withMessages(['database' => "{$this->name} failed to set up, retry the setup or delete it."]);
+        }
     }
 
     /**

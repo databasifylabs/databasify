@@ -14,10 +14,12 @@ use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\Attributes\Queue;
 use Illuminate\Queue\Attributes\Timeout;
 use Illuminate\Queue\Attributes\Tries;
+use Illuminate\Queue\Attributes\UniqueFor;
 
 #[Queue(QueueGroup::Databases)]
 #[Tries(1)]
 #[Timeout(1800)]
+#[UniqueFor(1800)]
 final class PrepareExtensionPackagesJob implements ShouldBeUnique, ShouldQueue
 {
     use Queueable;
@@ -26,8 +28,6 @@ final class PrepareExtensionPackagesJob implements ShouldBeUnique, ShouldQueue
         public Database $database,
         public EngineImage $image,
     ) {}
-
-    public int $uniqueFor = 1800;
 
     public function uniqueId(): string
     {

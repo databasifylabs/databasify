@@ -10,7 +10,7 @@ use App\Models\OAuthClient;
 use App\Models\Project;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 
 /**
  * @mixin OAuthClient
@@ -37,7 +37,7 @@ class ConnectedAppResource extends JsonResource
             'all_projects' => $this->all_projects,
             'projects' => $this->projects->map(fn (Project $project): array => ['id' => $project->id, 'name' => $project->name])->all(),
             'connected_at' => $this->approved_at?->toIso8601String(),
-            'last_used_at' => is_string($lastUsedAt) ? Carbon::parse($lastUsedAt)->toIso8601String() : null,
+            'last_used_at' => is_string($lastUsedAt) ? Date::parse($lastUsedAt)->toIso8601String() : null,
         ];
     }
 }

@@ -39,7 +39,7 @@ final readonly class DatabaseSettings
             persistence: Persistence::tryFrom(self::stringOrNull($data['persistence'] ?? null) ?? '') ?? Persistence::Snapshots,
             restore: is_array($data['restore'] ?? null) ? RecoverySource::fromArray($data['restore']) : null,
             extensions: is_array($data['extensions'] ?? null) ? ExtensionLibraries::fromArray($data['extensions']) : new ExtensionLibraries,
-            packages: array_map(ExtensionPackage::fromPayload(...), (new Payload($data))->optionalObjects('packages')),
+            packages: array_map(ExtensionPackage::fromPayload(...), new Payload($data)->optionalObjects('packages')),
             nextPackages: is_array($data['next_packages'] ?? null) ? PreparedPackages::fromPayload(new Payload($data['next_packages'])) : null,
         );
     }

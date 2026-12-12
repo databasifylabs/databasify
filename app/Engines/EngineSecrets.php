@@ -19,6 +19,6 @@ final readonly class EngineSecrets
     {
         $names = [self::ADMIN, self::REPLICATION, self::AGENT];
 
-        return array_combine($names, array_map(fn (): string => new_password(), $names));
+        return array_combine($names, array_map(new_password(...), $names));
     }
 }

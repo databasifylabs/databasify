@@ -50,7 +50,7 @@ test('deleting a project removes it from the clients limited to it', function ()
     $project = Project::factory()->create();
     $client = OAuthClient::factory()->approvedBy(User::factory()->create())->limitedTo($project)->create();
 
-    app(DeleteProject::class)->handle($project);
+    resolve(DeleteProject::class)->handle($project);
 
     $this->assertDatabaseMissing('oauth_client_project', ['client_id' => $client->id, 'project_id' => $project->id]);
 });

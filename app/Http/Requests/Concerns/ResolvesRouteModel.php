@@ -20,9 +20,7 @@ trait ResolvesRouteModel
     {
         $model = $this->route($key);
 
-        if (! $model instanceof $class) {
-            throw new LogicException("Route parameter [{$key}] is not a {$class}.");
-        }
+        throw_unless($model instanceof $class, LogicException::class, "Route parameter [{$key}] is not a {$class}.");
 
         return $model;
     }

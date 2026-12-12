@@ -8,6 +8,7 @@ use App\Models\Database;
 use App\Models\OAuthClient;
 use App\Models\Project;
 use App\Models\User;
+use Illuminate\Contracts\Auth\Factory;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\OAuthFlow;
 use Tests\Support\OAuthFlowResult;
@@ -57,7 +58,7 @@ test('an agent token lists only the databases of its allowed project', function 
     $mine = Database::factory()->for($allowed)->create();
     Database::factory()->for(Project::factory())->create();
     $result = OAuthFlow::connect($this, User::factory()->create(), ['databases' => 'read'], [$allowed->id]);
-    app('auth')->forgetGuards();
+    resolve(Factory::class)->forgetGuards();
 
     $response = $this->withToken($result->accessToken)->getJson('/api/v1/databases');
 
@@ -66,7 +67,7 @@ test('an agent token lists only the databases of its allowed project', function 
 
 test('an agent token returns 403 for an area it was not given', function () {
     $result = OAuthFlow::connect($this, User::factory()->create(), ['databases' => 'read']);
-    app('auth')->forgetGuards();
+    resolve(Factory::class)->forgetGuards();
 
     $response = $this->withToken($result->accessToken)->getJson('/api/v1/servers');
 
@@ -77,9 +78,9 @@ test('a limited agent whose only project is deleted lists nothing after a refres
     $project = Project::factory()->create();
     Database::factory()->for(Project::factory())->create();
     $result = OAuthFlow::connect($this, User::factory()->create(), ['databases' => 'read'], [$project->id]);
-    app(DeleteProject::class)->handle($project);
+    resolve(DeleteProject::class)->handle($project);
     $refreshed = refreshAgentToken($result)->assertOk();
-    app('auth')->forgetGuards();
+    resolve(Factory::class)->forgetGuards();
 
     $response = $this->withToken((string) $refreshed->json('access_token'))->getJson('/api/v1/databases');
 

@@ -94,7 +94,7 @@ final readonly class SentinelNodes implements Nodes
         }
 
         $replication = new SentinelReply($reply->string('replication'));
-        $version = (new SentinelReply($reply->string('server')))->fieldOf($this->driver::flavor()->versionField);
+        $version = new SentinelReply($reply->string('server'))->fieldOf($this->driver::flavor()->versionField);
 
         return NodeStatus::reported($this->roleIn($replication), $version === '' ? null : $version);
     }

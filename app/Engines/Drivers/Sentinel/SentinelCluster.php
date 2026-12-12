@@ -83,7 +83,7 @@ final readonly class SentinelCluster implements Cluster
             return new QuorumCount(0, 0);
         }
 
-        $healthy = collect((new SentinelReply($reply->string('sentinels')))->valuesOf('flags'))
+        $healthy = collect(new SentinelReply($reply->string('sentinels'))->valuesOf('flags'))
             ->reject(fn (string $flags): bool => preg_match('/s_down|o_down|disconnected/', $flags) === 1)
             ->count();
 

@@ -47,9 +47,7 @@ class AuthorizeConnectedAppController extends AuthorizationController
         $client = $parameters['client'] ?? null;
         $request = $parameters['request'] ?? null;
 
-        if (! $client instanceof OAuthClient || ! $request instanceof Request) {
-            throw new LogicException('Passport passes the client and the request to the authorization view.');
-        }
+        throw_if(! $client instanceof OAuthClient || ! $request instanceof Request, LogicException::class, 'Passport passes the client and the request to the authorization view.');
 
         return Inertia::render('auth/authorize-connected-app', [
             'client' => [

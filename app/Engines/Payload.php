@@ -22,9 +22,7 @@ final readonly class Payload
             throw new EngineError('The engine replied with something that is not JSON.');
         }
 
-        if (! is_array($values)) {
-            throw new EngineError('The engine replied with something that is not a JSON object.');
-        }
+        throw_unless(is_array($values), EngineError::class, 'The engine replied with something that is not a JSON object.');
 
         return new self($values);
     }

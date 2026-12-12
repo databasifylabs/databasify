@@ -27,7 +27,7 @@ class ServerUserController extends Controller
     {
         $create->handle($server, $request->username(), $request->publicKey());
 
-        return (new ServerUserResource($server->users()->where('username', $request->username())->firstOrFail()))->response()->setStatusCode(201);
+        return new ServerUserResource($server->users()->where('username', $request->username())->firstOrFail())->response()->setStatusCode(201);
     }
 
     public function destroy(Server $server, ServerUser $user, DeleteServerUser $delete): Response

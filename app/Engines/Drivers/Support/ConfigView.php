@@ -16,9 +16,7 @@ final readonly class ConfigView
     {
         $views = resolve(Factory::class);
 
-        if (! $views->exists($view)) {
-            throw new LogicException("There is no config file view {$view}.");
-        }
+        throw_unless($views->exists($view), LogicException::class, "There is no config file view {$view}.");
 
         return $views->make($view, $data)->render();
     }

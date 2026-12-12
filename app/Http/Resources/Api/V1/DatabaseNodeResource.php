@@ -16,7 +16,7 @@ class DatabaseNodeResource extends JsonResource
 {
     public static function accepted(DatabaseNode $node): JsonResponse
     {
-        return (new self($node->refresh()))->response()->setStatusCode(202);
+        return new self($node->refresh())->response()->setStatusCode(202);
     }
 
     /**

@@ -45,7 +45,7 @@ final readonly class RecoverDatabase
 
         $outsiders = $reachable->filter(fn (DatabaseNode $node): bool => $node->role === NodeRole::Offline);
 
-        if ($outsiders->isEmpty() || ! $reachable->contains(fn (DatabaseNode $node): bool => $node->isPrimary())) {
+        if ($outsiders->isEmpty() || $reachable->doesntContain(fn (DatabaseNode $node): bool => $node->isPrimary())) {
             throw ValidationException::withMessages(['database' => "{$database->name} still has a majority, use failover instead."]);
         }
 

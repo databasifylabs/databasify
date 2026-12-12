@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Tls;
 
 use App\DTOs\Databases\KeyPair;
+use Illuminate\Support\Facades\File;
 use OpenSSLAsymmetricKey;
 use OpenSSLCertificate;
 use OpenSSLCertificateSigningRequest;
@@ -39,9 +40,7 @@ final readonly class OwnCertificateAuthority
     {
         $config = tempnam(sys_get_temp_dir(), 'databasify-tls-');
 
-        if ($config === false) {
-            throw new RuntimeException('OpenSSL config could not be created.');
-        }
+        throw_if($config === false, RuntimeException::class, 'OpenSSL config could not be created.');
 
         file_put_contents($config, implode("\n", [
             '[req]', 'distinguished_name = subject', '[subject]',
@@ -52,7 +51,7 @@ final readonly class OwnCertificateAuthority
         try {
             return $issue($config);
         } finally {
-            unlink($config);
+            File::delete($config);
         }
     }
 
@@ -62,7 +61,7 @@ final readonly class OwnCertificateAuthority
         $certificate = openssl_csr_sign(
             $this->requestFor($commonName, $key, $config),
             $authority?->certificate,
-            $authority === null ? $key : $authority->key,
+            $authority->key ?? $key,
             $days,
             ['digest_alg' => 'sha256', 'config' => $config, 'x509_extensions' => $extensions],
             random_int(1, PHP_INT_MAX),
@@ -73,27 +72,21 @@ final readonly class OwnCertificateAuthority
 
     private function pairOf(OpenSSLCertificate|false $certificate, OpenSSLAsymmetricKey $key, string $config): KeyPair
     {
-        if ($certificate === false) {
-            throw new RuntimeException('OpenSSL could not sign the certificate.');
-        }
+        throw_if($certificate === false, RuntimeException::class, 'OpenSSL could not sign the certificate.');
 
         return new KeyPair($this->pemOfCertificate($certificate), $this->pemOfKey($key, $config));
     }
 
     private function pemOfCertificate(OpenSSLCertificate $certificate): string
     {
-        if (! openssl_x509_export($certificate, $pem) || ! is_string($pem)) {
-            throw new RuntimeException('OpenSSL could not export the certificate.');
-        }
+        throw_if(! openssl_x509_export($certificate, $pem) || ! is_string($pem), RuntimeException::class, 'OpenSSL could not export the certificate.');
 
         return $pem;
     }
 
     private function pemOfKey(OpenSSLAsymmetricKey $key, string $config): string
     {
-        if (! openssl_pkey_export($key, $pem, null, ['config' => $config]) || ! is_string($pem)) {
-            throw new RuntimeException('OpenSSL could not export the key.');
-        }
+        throw_if(! openssl_pkey_export($key, $pem, null, ['config' => $config]) || ! is_string($pem), RuntimeException::class, 'OpenSSL could not export the key.');
 
         return $pem;
     }

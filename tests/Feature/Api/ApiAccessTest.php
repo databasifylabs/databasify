@@ -16,7 +16,7 @@ test('the api needs a key', function () {
 });
 
 test('an issued key reaches the api', function () {
-    $created = app(CreateApiKey::class)->handle(User::factory()->create(), new NewApiKey('ci', ApiKeyExpiry::Days30, ['system:read'], null));
+    $created = resolve(CreateApiKey::class)->handle(User::factory()->create(), new NewApiKey('ci', ApiKeyExpiry::Days30, ['system:read'], null));
 
     $this->withToken($created->plainTextKey)
         ->getJson('/api/v1/system')
@@ -24,8 +24,8 @@ test('an issued key reaches the api', function () {
 });
 
 test('a revoked key is refused', function () {
-    $created = app(CreateApiKey::class)->handle(User::factory()->create(), new NewApiKey('ci', ApiKeyExpiry::Days30, ['system:read'], null));
-    app(RevokeApiKey::class)->handle($created->key);
+    $created = resolve(CreateApiKey::class)->handle(User::factory()->create(), new NewApiKey('ci', ApiKeyExpiry::Days30, ['system:read'], null));
+    resolve(RevokeApiKey::class)->handle($created->key);
 
     $this->withToken($created->plainTextKey)
         ->getJson('/api/v1/system')
