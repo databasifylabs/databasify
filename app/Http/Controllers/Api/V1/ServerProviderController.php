@@ -31,7 +31,7 @@ class ServerProviderController extends Controller
 
     public function store(StoreServerProviderRequest $request, AddServerProvider $add): JsonResponse
     {
-        return (new ServerProviderResource($add->handle($request->toProvider())))->response()->setStatusCode(201);
+        return new ServerProviderResource($add->handle($request->toProvider()))->response()->setStatusCode(201);
     }
 
     public function show(ServerProvider $provider): ServerProviderResource

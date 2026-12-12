@@ -83,7 +83,7 @@ class DnsProvider extends Model implements Movable
 
     public static function providerFor(string $type): DnsDriver
     {
-        return (new self(['type' => $type]))->provider();
+        return new self(['type' => $type])->provider();
     }
 
     public function provider(): DnsDriver

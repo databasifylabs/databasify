@@ -84,9 +84,7 @@ final readonly class PostgresPools implements Pools
 
     private function requireDatabase(string $database): void
     {
-        if (! in_array($database, $this->accounts->list()->databases, true)) {
-            throw new EngineNotFound("database {$database} does not exist");
-        }
+        throw_unless(in_array($database, $this->accounts->list()->databases, true), EngineNotFound::class, "database {$database} does not exist");
     }
 
     /**

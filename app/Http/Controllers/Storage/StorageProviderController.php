@@ -42,7 +42,7 @@ class StorageProviderController extends Controller
     public function edit(StorageProvider $provider): Response
     {
         return Inertia::render('storage/edit', [
-            'provider' => (new StorageProviderResource($provider->load('recoveries.database')))->resolve(),
+            'provider' => new StorageProviderResource($provider->load('recoveries.database'))->resolve(),
         ]);
     }
 

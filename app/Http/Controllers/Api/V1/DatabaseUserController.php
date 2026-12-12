@@ -28,7 +28,7 @@ class DatabaseUserController extends Controller
 
     public function store(StoreDatabaseUserRequest $request, Database $database, CreateDatabaseUser $create): JsonResponse
     {
-        return (new DatabaseUserCredentialsResource($create->handle($database, $request->userName(), $request->encryption())))->response()->setStatusCode(201);
+        return new DatabaseUserCredentialsResource($create->handle($database, $request->userName(), $request->encryption()))->response()->setStatusCode(201);
     }
 
     public function credentials(Database $database, DatabaseUser $user): DatabaseUserCredentialsResource

@@ -15,6 +15,6 @@ class ProviderServerController extends Controller
 {
     public function __invoke(OrderServerRequest $request, ServerProvider $provider, OrderProviderServer $order): JsonResponse
     {
-        return (new ServerResource($order->handle($request->toOrder())))->response()->setStatusCode(202);
+        return new ServerResource($order->handle($request->toOrder()))->response()->setStatusCode(202);
     }
 }

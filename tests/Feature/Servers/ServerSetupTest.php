@@ -74,7 +74,7 @@ test('a failed setup job leaves the logs of other operations running', function 
     $server = Server::factory()->create(['status' => ServerStatus::Provisioning]);
     $other = ServerLog::factory()->for($server)->create(['name' => 'Update packages', 'status' => ServerLogStatus::Running, 'exit_code' => null]);
 
-    (new ProvisionServerJob($server, disablePasswordLogin: true))->failed(new MaxAttemptsExceededException('attempted too many times'));
+    new ProvisionServerJob($server, disablePasswordLogin: true)->failed(new MaxAttemptsExceededException('attempted too many times'));
 
     expect($other->refresh()->status)->toBe(ServerLogStatus::Running);
 });
@@ -82,7 +82,7 @@ test('a failed setup job leaves the logs of other operations running', function 
 test('a late failure leaves a ready server ready', function () {
     $server = Server::factory()->ready()->create();
 
-    (new ProvisionServerJob($server, disablePasswordLogin: true))->failed(new MaxAttemptsExceededException('attempted too many times'));
+    new ProvisionServerJob($server, disablePasswordLogin: true)->failed(new MaxAttemptsExceededException('attempted too many times'));
 
     expect($server->refresh()->status)->toBe(ServerStatus::Ready);
 });

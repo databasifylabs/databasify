@@ -29,9 +29,7 @@ final class Cidr
     {
         $long = ip2long($address);
 
-        if ($long === false) {
-            throw new InvalidArgumentException("{$address} is not an IPv4 address.");
-        }
+        throw_if($long === false, InvalidArgumentException::class, "{$address} is not an IPv4 address.");
 
         return $long;
     }

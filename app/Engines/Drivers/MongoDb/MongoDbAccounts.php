@@ -92,9 +92,7 @@ final readonly class MongoDbAccounts implements Accounts, MigrationSourceRoles
             throw new InvalidEngineRequest('password encryption '.json_encode($encryption->value, JSON_THROW_ON_ERROR).' is not offered');
         }
 
-        if ($encryption === PasswordEncryption::ScramSha256 && preg_match('/\p{Cc}/u', $password) === 1) {
-            throw new InvalidEngineRequest('a SCRAM-SHA-256 password cannot contain control characters such as a newline or tab');
-        }
+        throw_if($encryption === PasswordEncryption::ScramSha256 && preg_match('/\p{Cc}/u', $password) === 1, InvalidEngineRequest::class, 'a SCRAM-SHA-256 password cannot contain control characters such as a newline or tab');
 
         return $encryption;
     }
@@ -129,9 +127,7 @@ final readonly class MongoDbAccounts implements Accounts, MigrationSourceRoles
     {
         $taken = collect($names)->first(fn (string $name): bool => in_array($name, $reserved, true));
 
-        if ($taken !== null) {
-            throw new InvalidEngineRequest("{$taken} is reserved");
-        }
+        throw_if($taken !== null, InvalidEngineRequest::class, "{$taken} is reserved");
     }
 
     /**

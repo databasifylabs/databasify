@@ -24,7 +24,7 @@ class SchemaController extends Controller
 
     public function store(StoreSchemaRequest $request, Database $database, CreateSchema $create): JsonResponse
     {
-        return (new SchemaResource($create->handle($database, $request->schemaName())))->response()->setStatusCode(201);
+        return new SchemaResource($create->handle($database, $request->schemaName()))->response()->setStatusCode(201);
     }
 
     public function destroy(Database $database, Schema $schema, DeleteSchema $delete): Response

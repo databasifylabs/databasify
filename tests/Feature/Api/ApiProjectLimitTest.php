@@ -71,7 +71,7 @@ test('a key whose only project was deleted sees nothing', function () {
     Server::factory()->for(Project::factory())->create();
     $project = Project::factory()->create();
     actingAsApiKey(ApiKey::factory()->withScopes('servers:read')->limitedTo($project)->create());
-    app(DeleteProject::class)->handle($project);
+    resolve(DeleteProject::class)->handle($project);
 
     $this->getJson('/api/v1/test/servers')
         ->assertExactJson([]);

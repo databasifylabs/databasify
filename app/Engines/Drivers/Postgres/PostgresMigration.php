@@ -48,9 +48,7 @@ final readonly class PostgresMigration implements Migration
 
     public function start(MigrationStart $start): void
     {
-        if ($start->owner === null) {
-            throw new InvalidEngineRequest('PostgreSQL migrations need an owner');
-        }
+        throw_if($start->owner === null, InvalidEngineRequest::class, 'PostgreSQL migrations need an owner');
 
         $copyScript = $this->driver->script('engines.postgres.migration.copy', [
             'databases' => $start->databases,

@@ -96,7 +96,7 @@ class Plugin extends Model
 
     public function isCommunity(): bool
     {
-        return $this->engine !== null && ! (new PluginSource($this->source))->isOfficial();
+        return $this->engine !== null && ! new PluginSource($this->source)->isOfficial();
     }
 
     public function setEnabled(bool $enabled): void

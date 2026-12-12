@@ -26,17 +26,13 @@ final readonly class RecoverCluster
         $nodes = DatabaseNode::query()->with('server')->findMany($nodeIds)->sortBy('position')->values()->toBase();
         $rejoining = $nodes->filter(fn (DatabaseNode $node): bool => $this->tasks->started($node, $run, 'rejoin'))->values();
 
-        if ($rejoining->isNotEmpty() && $rejoining->count() !== $nodes->count() - 1) {
-            throw new RuntimeException('Recovery stopped partway: only some members started rejoining, so Databasify cannot tell which one survived. Check the members and recover again.');
-        }
+        throw_if($rejoining->isNotEmpty() && $rejoining->count() !== $nodes->count() - 1, RuntimeException::class, 'Recovery stopped partway: only some members started rejoining, so Databasify cannot tell which one survived. Check the members and recover again.');
 
         if ($rejoining->isEmpty()) {
             $nodes->each(fn (DatabaseNode $node) => $node->driver()->nodes()->wake(all: false));
             $positions = $nodes->map(fn (DatabaseNode $node): ?int => $node->driver()->cluster()->position());
 
-            if ($positions->contains(null)) {
-                throw new RuntimeException('A member could not say how far its data got, so Databasify will not pick a new primary. Check the members and recover again.');
-            }
+            throw_if($positions->contains(null), RuntimeException::class, 'A member could not say how far its data got, so Databasify will not pick a new primary. Check the members and recover again.');
 
             $survivor = $nodes->sortByDesc(fn (DatabaseNode $node, int $index): ?int => $positions[$index])->firstOrFail();
             $survivor->driver()->cluster()->forceQuorum($othersDown);

@@ -21,11 +21,11 @@ test('a node is marked unreachable only after three missed reads', function () {
     $node = DatabaseNode::factory()->for($database)->replica(1)->create();
     RecordingDriver::fake()->on('nodes.status', NodeStatus::unreachable());
 
-    app(RefreshDatabaseStatus::class)->handle($database);
-    app(RefreshDatabaseStatus::class)->handle($database);
+    resolve(RefreshDatabaseStatus::class)->handle($database);
+    resolve(RefreshDatabaseStatus::class)->handle($database);
     expect($node->refresh())->role->toBe(NodeRole::Replica)->missed_status_reads->toBe(2);
 
-    app(RefreshDatabaseStatus::class)->handle($database);
+    resolve(RefreshDatabaseStatus::class)->handle($database);
     expect($node->refresh()->role)->toBe(NodeRole::Unknown);
 });
 
@@ -36,7 +36,7 @@ test('a silent primary is marked unreachable at once when another member answers
     $standby = DatabaseNode::factory()->for($database)->replica()->create();
     RecordingDriver::fake()->on('nodes.status', fn (DatabaseNode $node) => $node->is($oldPrimary) ? NodeStatus::unreachable() : new NodeStatus(NodeRole::Primary, '18.1'));
 
-    app(RefreshDatabaseStatus::class)->handle($database);
+    resolve(RefreshDatabaseStatus::class)->handle($database);
 
     expect($oldPrimary->refresh()->role)->toBe(NodeRole::Unknown)
         ->and($standby->refresh()->role)->toBe(NodeRole::Primary);
@@ -48,7 +48,7 @@ test('a failed database is not read', function () {
     DatabaseNode::factory()->for($database)->create();
     $engine = RecordingDriver::fake();
 
-    app(RefreshDatabaseStatus::class)->handle($database);
+    resolve(RefreshDatabaseStatus::class)->handle($database);
 
     expect($engine->called('nodes.status'))->toBeFalse();
 });
@@ -66,7 +66,7 @@ test('dns follows the primary after a failover', function () {
         default => Http::response(['result' => ['id' => 'rec-new']]),
     }]);
 
-    app(SyncDatabaseDns::class)->handle($database);
+    resolve(SyncDatabaseDns::class)->handle($database);
 
     Http::assertSent(fn (Request $request) => $request->method() === 'DELETE' && str_ends_with($request->url(), '/dns_records/rec-old'));
     Http::assertSent(fn (Request $request) => $request->method() === 'POST' && $request['name'] === 'orders.db.example.com' && $request['content'] === $newPrimary->server->public_ip);

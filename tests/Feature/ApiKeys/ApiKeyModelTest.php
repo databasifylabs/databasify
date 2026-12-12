@@ -17,7 +17,7 @@ test('a limited key loses a project when the project is deleted', function () {
 
     expect($key->allowedProjectIds())->toBe([$project->id]);
 
-    app(DeleteProject::class)->handle($project);
+    resolve(DeleteProject::class)->handle($project);
 
     expect($key->refresh()->allowedProjectIds())->toBe([]);
 });

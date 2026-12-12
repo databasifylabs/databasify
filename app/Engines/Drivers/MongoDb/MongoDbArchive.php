@@ -24,9 +24,7 @@ final readonly class MongoDbArchive implements Archive
     {
         $saved = $this->configuration->savedRequestOf();
 
-        if ($saved->archive === null || $saved->secrets->agent === null) {
-            throw new EngineUnsupported('this engine does not implement "archive status"');
-        }
+        throw_if($saved->archive === null || $saved->secrets->agent === null, EngineUnsupported::class, 'this engine does not implement "archive status"');
 
         $reply = $this->driver->read('engines.mongodb.archive.status', timeout: 900, env: [
             'PBM_CONFIG' => MongoDbFiles::pbmConfigOf($saved->archive->storage, true),
@@ -60,9 +58,7 @@ final readonly class MongoDbArchive implements Archive
     {
         $saved = $this->configuration->savedRequestOf();
 
-        if ($saved->archive === null || $saved->secrets->agent === null) {
-            throw new EngineBusy('configure archive on this database before restoring into it');
-        }
+        throw_if($saved->archive === null || $saved->secrets->agent === null, EngineBusy::class, 'configure archive on this database before restoring into it');
 
         $admin = $saved->secrets->admin;
 

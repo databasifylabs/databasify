@@ -131,9 +131,7 @@ final readonly class MySqlFamilyConfiguration
             default => null,
         };
 
-        if ($missing !== null) {
-            throw new InvalidEngineRequest($missing);
-        }
+        throw_if($missing !== null, InvalidEngineRequest::class, $missing);
     }
 
     private function filesOf(MySqlFamilyEngine $engine, NodeConfig $effective, string $line, bool $newCluster): ConfigFiles

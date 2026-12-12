@@ -15,7 +15,7 @@ use Laravel\Passport\Passport;
 test('creating a key stores its scopes, expiry and projects', function () {
     $project = Project::factory()->create();
 
-    $created = app(CreateApiKey::class)->handle(
+    $created = resolve(CreateApiKey::class)->handle(
         User::factory()->create(),
         new NewApiKey('staging-ci', ApiKeyExpiry::Days90, ['databases:write', 'servers:read'], [$project->id]),
     );
@@ -29,13 +29,13 @@ test('creating a key stores its scopes, expiry and projects', function () {
 });
 
 test('a key for all projects is not limited', function () {
-    $created = app(CreateApiKey::class)->handle(User::factory()->create(), new NewApiKey('grafana', ApiKeyExpiry::Days30, ['servers:read'], null));
+    $created = resolve(CreateApiKey::class)->handle(User::factory()->create(), new NewApiKey('grafana', ApiKeyExpiry::Days30, ['servers:read'], null));
 
     expect($created->key->allowedProjectIds())->toBeNull();
 });
 
 test('a key that never expires lasts 100 years', function () {
-    $created = app(CreateApiKey::class)->handle(User::factory()->create(), new NewApiKey('backup-cron', ApiKeyExpiry::Never, ['databases:read'], null));
+    $created = resolve(CreateApiKey::class)->handle(User::factory()->create(), new NewApiKey('backup-cron', ApiKeyExpiry::Never, ['databases:read'], null));
 
     expect($created->key->expires_at?->year)->toBeGreaterThanOrEqual(now()->addYears(99)->year);
 });
@@ -43,16 +43,16 @@ test('a key that never expires lasts 100 years', function () {
 test('the personal access client is created once', function () {
     $owner = User::factory()->create();
 
-    app(CreateApiKey::class)->handle($owner, new NewApiKey('one', ApiKeyExpiry::Days30, ['servers:read'], null));
-    app(CreateApiKey::class)->handle($owner, new NewApiKey('two', ApiKeyExpiry::Days30, ['servers:read'], null));
+    resolve(CreateApiKey::class)->handle($owner, new NewApiKey('one', ApiKeyExpiry::Days30, ['servers:read'], null));
+    resolve(CreateApiKey::class)->handle($owner, new NewApiKey('two', ApiKeyExpiry::Days30, ['servers:read'], null));
 
     expect(Client::query()->count())->toBe(1);
 });
 
 test('revoking a key marks it revoked', function () {
-    $created = app(CreateApiKey::class)->handle(User::factory()->create(), new NewApiKey('ci', ApiKeyExpiry::Days30, ['servers:read'], null));
+    $created = resolve(CreateApiKey::class)->handle(User::factory()->create(), new NewApiKey('ci', ApiKeyExpiry::Days30, ['servers:read'], null));
 
-    app(RevokeApiKey::class)->handle($created->key);
+    resolve(RevokeApiKey::class)->handle($created->key);
 
     expect($created->key->refresh()->revoked)->toBeTrue();
 });

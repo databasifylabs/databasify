@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Models\ApiKey;
 use App\Models\User;
+use Illuminate\Contracts\Auth\Factory;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Foundation\Testing\WithCachedConfig;
 use Illuminate\Foundation\Testing\WithCachedRoutes;
@@ -31,8 +32,8 @@ function actingAsApiKey(ApiKey $key): User
         'oauth_scopes' => $key->scopes,
     ]));
 
-    app('auth')->guard('api')->setUser($user);
-    app('auth')->shouldUse('api');
+    resolve(Factory::class)->guard('api')->setUser($user);
+    resolve(Factory::class)->shouldUse('api');
 
     return $user;
 }

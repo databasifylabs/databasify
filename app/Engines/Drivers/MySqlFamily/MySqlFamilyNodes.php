@@ -46,9 +46,7 @@ final readonly class MySqlFamilyNodes implements Nodes
         $engine = $this->driver->engine();
         $saved = $this->state->requestOf($this->driver, MySqlFamilyConfiguration::REQUEST_STATE);
 
-        if ($saved === null && $engine->id === 'mariadb') {
-            throw new EngineBusy('run node configure first');
-        }
+        throw_if($saved === null && $engine->id === 'mariadb', EngineBusy::class, 'run node configure first');
 
         $this->scripts->run($this->driver, 'engines.mysql-family.nodes.start', ['helpers' => $saved === null ? [] : $this->configuration->helpersOf($engine, $saved)], timeout: self::LIFECYCLE_TIMEOUT);
     }

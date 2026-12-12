@@ -252,13 +252,13 @@ class DatabaseNode extends Model
         return $this->displayName();
     }
 
-    protected function refusalFor(DatabaseStatus $status): ?ValidationException
+    protected function ensureStartable(DatabaseStatus $status): void
     {
         $database = $this->database;
 
-        return in_array($database->status, [DatabaseStatus::Pending, DatabaseStatus::Creating, DatabaseStatus::Deleting, DatabaseStatus::Failed], true)
-            ? ValidationException::withMessages(['database' => "{$database->name} is {$database->status->value}, wait until it is ready."])
-            : null;
+        if (in_array($database->status, [DatabaseStatus::Pending, DatabaseStatus::Creating, DatabaseStatus::Deleting, DatabaseStatus::Failed], true)) {
+            throw ValidationException::withMessages(['database' => "{$database->name} is {$database->status->value}, wait until it is ready."]);
+        }
     }
 
     protected function endOperation(DatabaseStatus $ended): void

@@ -18,7 +18,7 @@ test('maintenance upgrades a healthy database to a newer supported image', funct
     $database = Database::factory()->create();
     DatabaseNode::factory()->for($database)->create();
 
-    app(ApplyMaintenance::class)->handle($database);
+    resolve(ApplyMaintenance::class)->handle($database);
 
     expect($database->refresh())
         ->status->toBe(DatabaseStatus::Upgrading)
@@ -32,7 +32,7 @@ test('maintenance leaves a database alone', function (Closure $arrange) {
     $database = Database::factory()->highlyAvailable()->create();
     $arrange($database);
 
-    app(ApplyMaintenance::class)->handle($database);
+    resolve(ApplyMaintenance::class)->handle($database);
 
     expect($database->refresh()->image->release)->toBe('18.1');
     Queue::assertNotPushed(UpgradeDatabaseJob::class);

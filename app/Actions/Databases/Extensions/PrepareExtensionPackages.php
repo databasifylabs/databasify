@@ -64,7 +64,7 @@ final readonly class PrepareExtensionPackages
                             return $package;
                         }
 
-                        $fetched = FetchedPackages::fromPayload((new ScriptResult('extensions.packages.prepare', $output))->json());
+                        $fetched = FetchedPackages::fromPayload(new ScriptResult('extensions.packages.prepare', $output)->json());
 
                         if ($fetched->alreadyInstalled) {
                             return null;

@@ -79,9 +79,7 @@ final readonly class PostgresAccounts implements Accounts
      */
     private function refuseReservedAccount(string $name, array $grants): void
     {
-        if (str_starts_with($name, self::RESERVED_ROLE_PREFIX)) {
-            throw new InvalidEngineRequest("{$name} is reserved");
-        }
+        throw_if(str_starts_with($name, self::RESERVED_ROLE_PREFIX), InvalidEngineRequest::class, "{$name} is reserved");
 
         $this->refuseReserved(self::RESERVED_USERS, $name);
         $this->refuseReserved(self::RESERVED_DATABASES, ...array_map(fn (Grant $grant): string => $grant->database, $grants));
@@ -93,17 +91,13 @@ final readonly class PostgresAccounts implements Accounts
     private function refuseReserved(array $reserved, string ...$names): void
     {
         foreach ($names as $name) {
-            if (in_array($name, $reserved, true)) {
-                throw new InvalidEngineRequest("{$name} is reserved");
-            }
+            throw_if(in_array($name, $reserved, true), InvalidEngineRequest::class, "{$name} is reserved");
         }
     }
 
     private function rejectEncryption(?PasswordEncryption $encryption): void
     {
-        if ($encryption !== null) {
-            throw new InvalidEngineRequest('PostgreSQL has no password encryption choice');
-        }
+        throw_if($encryption !== null, InvalidEngineRequest::class, 'PostgreSQL has no password encryption choice');
     }
 
     /**

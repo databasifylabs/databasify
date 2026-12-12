@@ -15,7 +15,7 @@ trait RunsOperations
 
     abstract public function operationLabel(): string;
 
-    abstract protected function refusalFor(DatabaseStatus $status): ?ValidationException;
+    abstract protected function ensureStartable(DatabaseStatus $status): void;
 
     abstract protected function endOperation(DatabaseStatus $ended): void;
 
@@ -47,11 +47,7 @@ trait RunsOperations
                 throw $this->busyError();
             }
 
-            $refusal = $this->refusalFor($status);
-
-            if ($refusal !== null) {
-                throw $refusal;
-            }
+            $this->ensureStartable($status);
 
             $result = $changes($this);
             $this->update(['status' => $status]);

@@ -30,13 +30,9 @@ final readonly class SettingsCatalog
         foreach ($settings as $key => $value) {
             $field = $this->field($key);
 
-            if ($field === null) {
-                throw new InvalidEngineRequest("setting \"{$key}\" is not offered; config fields lists the settings");
-            }
+            throw_if($field === null, InvalidEngineRequest::class, "setting \"{$key}\" is not offered; config fields lists the settings");
 
-            if (! Setting::allows($field, $value)) {
-                throw new InvalidEngineRequest("setting \"{$key}\" does not accept \"{$value}\"");
-            }
+            throw_unless(Setting::allows($field, $value), InvalidEngineRequest::class, "setting \"{$key}\" does not accept \"{$value}\"");
         }
     }
 

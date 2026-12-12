@@ -22,7 +22,7 @@ test('a failed operation fails its running logs, raises an alert and frees the d
     $log = ServerLog::factory()->for($node->server)->create(['database_id' => $database->id, 'status' => ServerLogStatus::Running, 'exit_code' => null]);
     RecordingDriver::fake()->on('nodes.status', new NodeStatus(NodeRole::Primary, '18.1'));
 
-    app(EndFailedOperation::class)->handle($database, 'Upgrade', new RuntimeException('image pull failed'));
+    resolve(EndFailedOperation::class)->handle($database, 'Upgrade', new RuntimeException('image pull failed'));
 
     expect($database->refresh()->status)->toBe(DatabaseStatus::Ready)
         ->and($log->refresh()->status)->toBe(ServerLogStatus::Failed);
@@ -33,7 +33,7 @@ test('a failed setup leaves the database failed', function () {
     Event::fake([DatabaseAlertRaised::class]);
     $database = Database::factory()->status(DatabaseStatus::Creating)->create();
 
-    app(EndFailedOperation::class)->handle($database, 'Setup', null, markFailed: true);
+    resolve(EndFailedOperation::class)->handle($database, 'Setup', null, markFailed: true);
 
     expect($database->refresh()->status)->toBe(DatabaseStatus::Failed);
 });
@@ -42,7 +42,7 @@ test('a database that is no longer busy is left alone', function () {
     Event::fake([DatabaseAlertRaised::class]);
     $database = Database::factory()->create();
 
-    app(EndFailedOperation::class)->handle($database, 'Upgrade', new RuntimeException('late failure'));
+    resolve(EndFailedOperation::class)->handle($database, 'Upgrade', new RuntimeException('late failure'));
 
     expect($database->refresh()->status)->toBe(DatabaseStatus::Ready);
     Event::assertNotDispatched(DatabaseAlertRaised::class);
@@ -52,7 +52,7 @@ test('a failed node operation frees only that node', function () {
     Event::fake([DatabaseAlertRaised::class]);
     $readOnly = DatabaseNode::factory()->readOnly()->create(['name' => 'orders-reports', 'status' => DatabaseStatus::Rebooting]);
 
-    app(EndFailedNodeOperation::class)->handle($readOnly, 'Reboot', new RuntimeException('server did not come back'));
+    resolve(EndFailedNodeOperation::class)->handle($readOnly, 'Reboot', new RuntimeException('server did not come back'));
 
     expect($readOnly->refresh()->status)->toBe(DatabaseStatus::Ready);
     Event::assertDispatched(DatabaseAlertRaised::class, fn (DatabaseAlertRaised $alert) => str_contains($alert->subject, 'Reboot on orders-reports failed'));

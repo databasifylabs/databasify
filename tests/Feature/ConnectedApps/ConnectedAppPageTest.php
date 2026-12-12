@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Enums\Mcp\AiAgent;
 use App\Models\OAuthClient;
 use App\Models\User;
+use Illuminate\Contracts\Auth\Factory;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\OAuthFlow;
 
@@ -52,7 +53,7 @@ test('removing an app revokes it and its access token stops working with 401', f
 
     $response->assertRedirectToRoute('connected-apps.index');
     $this->assertDatabaseHas('oauth_clients', ['id' => $result->client->id, 'revoked' => true]);
-    app('auth')->forgetGuards();
+    resolve(Factory::class)->forgetGuards();
     $this->withToken($result->accessToken)->postJson('/mcp', ['jsonrpc' => '2.0', 'id' => 1, 'method' => 'tools/list'])->assertUnauthorized();
 });
 

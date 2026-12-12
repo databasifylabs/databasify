@@ -32,7 +32,7 @@ class ServerController extends Controller
 
     public function store(StoreServerRequest $request, AddServer $add): JsonResponse
     {
-        return (new ServerResource($add->handle($request->toServer())))->response()->setStatusCode(202);
+        return new ServerResource($add->handle($request->toServer()))->response()->setStatusCode(202);
     }
 
     public function show(Server $server): ServerResource

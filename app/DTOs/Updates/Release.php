@@ -23,9 +23,7 @@ final readonly class Release
     {
         $version = $payload->string('version');
 
-        if (preg_match(self::VERSION, $version) !== 1) {
-            throw new UnexpectedValueException("The release feed has no valid version: [{$version}].");
-        }
+        throw_if(preg_match(self::VERSION, $version) !== 1, UnexpectedValueException::class, "The release feed has no valid version: [{$version}].");
 
         return new self(
             $version,

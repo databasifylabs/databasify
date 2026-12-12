@@ -46,9 +46,7 @@ final readonly class MongoDbCluster implements Cluster
 
     public function forceQuorum(bool $othersDown): void
     {
-        if (! $othersDown) {
-            throw new EngineBusy('forcing the replica set while other members may be alive would roll back writes; confirm the others are down');
-        }
+        throw_unless($othersDown, EngineBusy::class, 'forcing the replica set while other members may be alive would roll back writes; confirm the others are down');
 
         $this->driver->query('engines.mongodb.cluster.force-quorum', ['timeout' => self::SCRIPT_TIMEOUT], timeout: self::WAITING_TIMEOUT);
     }

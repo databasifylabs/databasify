@@ -7,6 +7,7 @@ use App\Models\Database;
 use App\Models\Project;
 use App\Models\Server;
 use App\Models\User;
+use Illuminate\Contracts\Auth\Factory;
 use Tests\Support\OAuthFlow;
 
 /**
@@ -94,7 +95,7 @@ test('an api key can call a tool', function () {
 
 test('an agent token from oauth can call a tool', function () {
     $result = OAuthFlow::connect($this, User::factory()->create(), ['system' => 'read']);
-    app('auth')->forgetGuards();
+    resolve(Factory::class)->forgetGuards();
 
     $response = mcpCall('get_system', token: $result->accessToken);
 

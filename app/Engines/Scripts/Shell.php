@@ -15,9 +15,7 @@ final readonly class Shell
 
     public static function withoutNul(string $value): string
     {
-        if (str_contains($value, "\0")) {
-            throw new InvalidArgumentException('Engine script values cannot contain a NUL byte.');
-        }
+        throw_if(str_contains($value, "\0"), InvalidArgumentException::class, 'Engine script values cannot contain a NUL byte.');
 
         return $value;
     }

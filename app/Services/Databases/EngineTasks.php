@@ -46,9 +46,7 @@ final readonly class EngineTasks
             }
 
             if ($operation === null || $operation->state === OperationState::Running) {
-                if ($waited >= self::SHORT_WAIT_SECONDS) {
-                    throw new EngineTaskRunning($key);
-                }
+                throw_if($waited >= self::SHORT_WAIT_SECONDS, EngineTaskRunning::class, $key);
 
                 Sleep::for(self::POLL_SECONDS)->seconds();
 

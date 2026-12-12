@@ -23,7 +23,7 @@ function databaseWithDefaultAccount(array $attributes = []): Database
 
 function engine(): EngineRecording
 {
-    return app(EngineRecording::class);
+    return resolve(EngineRecording::class);
 }
 
 test('a database user is created with write access to every database', function () {

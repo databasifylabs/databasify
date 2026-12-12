@@ -74,7 +74,7 @@ final readonly class Cloudflare extends AbstractDnsDriver
         return match ($type) {
             DnsRecordType::A => $record->string('content'),
             DnsRecordType::Txt => trim($record->string('content'), '"'),
-            DnsRecordType::Srv => (new ServiceTarget($record->item('data')->string('target'), $record->item('data')->int('port')))->toContent(),
+            DnsRecordType::Srv => new ServiceTarget($record->item('data')->string('target'), $record->item('data')->int('port'))->toContent(),
         };
     }
 

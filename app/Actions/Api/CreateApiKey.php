@@ -25,9 +25,7 @@ final readonly class CreateApiKey
             $result = $owner->createToken($data->name, $data->scopes);
             $key = $result->getToken();
 
-            if (! $key instanceof ApiKey) {
-                throw new LogicException('Passport must use the ApiKey token model.');
-            }
+            throw_unless($key instanceof ApiKey, LogicException::class, 'Passport must use the ApiKey token model.');
 
             $key->forceFill(['all_projects' => $data->projectIds === null])->save();
             $key->projects()->sync($data->projectIds ?? []);

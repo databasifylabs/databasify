@@ -20,7 +20,7 @@ final readonly class UpdateDnsProvider
 
         if ($rotated) {
             try {
-                $driver = (new DnsProvider($data->toRow()))->provider();
+                $driver = new DnsProvider($data->toRow())->provider();
                 $driver->verify();
                 $names = array_map(fn (DnsZoneData $zone): string => $zone->name, $driver->zones());
             } catch (ProviderRequestFailed $exception) {

@@ -16,7 +16,7 @@ class DatabaseResource extends JsonResource
 {
     public static function accepted(Database $database): JsonResponse
     {
-        return (new self($database->refresh()))->response()->setStatusCode(202);
+        return new self($database->refresh())->response()->setStatusCode(202);
     }
 
     /**

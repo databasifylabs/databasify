@@ -30,7 +30,7 @@ class DatabaseController extends Controller
 
     public function store(StoreDatabaseRequest $request, CreateDatabase $create): JsonResponse
     {
-        return (new DatabaseResource($create->handle($request->toDatabase())->refresh()))->response()->setStatusCode(202);
+        return new DatabaseResource($create->handle($request->toDatabase())->refresh())->response()->setStatusCode(202);
     }
 
     public function show(Database $database): DatabaseResource
