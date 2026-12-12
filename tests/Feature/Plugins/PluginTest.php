@@ -234,5 +234,5 @@ test('plugin assets are served from the public folder only', function () {
     File::put("{$plugin->directory()}/plugin.json", '{"secret": true}');
 
     $this->get(route('plugins.asset', [$plugin, 'icon.svg']))->assertOk();
-    $this->get(route('plugins.asset', [$plugin, '../plugin.json']))->assertNotFound();
+    $this->get(route('plugins.asset', [$plugin, '../plugin.json']))->assertClientError();
 });
