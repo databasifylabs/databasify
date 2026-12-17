@@ -1,5 +1,5 @@
 # https://www.php.net/releases/
-ARG PHP_VERSION=8.5.13
+ARG PHP_VERSION=8.5.14
 # https://nginx.org/packages/mainline/debian/pool/nginx/n/nginx/
 ARG NGINX_VERSION=1.31.9
 # https://hub.docker.com/_/redis/tags?name=-trixie
