@@ -11,7 +11,7 @@ test('login screen can be rendered', function () {
 
     $this->get(route('login'))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('auth/login')->where('canResetPassword', true));
+        ->assertInertia(fn (Assert $page) => $page->component('auth/login'));
 });
 
 test('users can authenticate using the login screen', function () {
@@ -67,4 +67,14 @@ test('users are rate limited', function () {
         'email' => $user->email,
         'password' => 'wrong-password',
     ])->assertTooManyRequests();
+});
+
+test('users are rate limited per account whatever address they claim', function () {
+    $user = User::factory()->create();
+
+    RateLimiter::increment(md5('login'.$user->email), amount: 30);
+
+    $this->withHeader('X-Forwarded-For', '203.0.113.7')
+        ->post(route('login.store'), ['email' => $user->email, 'password' => 'wrong-password'])
+        ->assertTooManyRequests();
 });
