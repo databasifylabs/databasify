@@ -1,6 +1,6 @@
 {
-    "version": "0.4.2",
-    "published_at": "2026-12-17T15:07:30Z",
-    "url": "https://github.com/databasifylabs/databasify/releases/tag/0.4.2",
-    "notes": "Security fix — upgrade now.\n\n- Login attempts are now rate-limited per account, so rotating `X-Forwarded-For` no longer widens the login throttle.\n- The web \"forgot password\" flow is removed; it built reset links from a request header an attacker could set. Reset a password over SSH instead:\n\n```\ncd /opt/databasify && sudo docker compose exec app databasify artisan user:reset-password {email}\n```\n\nAdvisory: GHSA-6j6c-gx58-99j6\n"
+    "version": "0.4.3",
+    "published_at": "2026-12-17T16:08:27Z",
+    "url": "https://github.com/databasifylabs/databasify/releases/tag/0.4.3",
+    "notes": "Security maintenance — refreshes the runtime.\r\n\r\n- Bump the PHP runtime in the container image from 8.5.x to 8.5.14,\r\n  picking up the latest upstream PHP security fixes."
 }
