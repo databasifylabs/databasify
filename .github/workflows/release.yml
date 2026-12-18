@@ -132,7 +132,7 @@ jobs:
             | jq --indent 4 --arg version "$GITHUB_REF_NAME" '{version: $version, published_at: .publishedAt, url: .url, notes: .body}' > scripts/version.json
           sed -i "s/'version' => '[^']*'/'version' => '${GITHUB_REF_NAME}'/" config/app.php
 
-      - uses: stefanzweifel/git-auto-commit-action@d0b01107b5db882071f96de5dd4b54961ea93f4c # v7.2.1
+      - uses: stefanzweifel/git-auto-commit-action@ba8f12b1ba51822476f48735ae8e6308bd9f8be6 # v7.3.1
         with:
           branch: ${{ steps.branch.outputs.name }}
           file_pattern: config/app.php scripts/version.json
